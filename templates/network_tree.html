@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Agent network tree' if is_admin_view else 'My referral team' }}{% endblock %}
+{% block page_heading %}{{ 'Agent network tree' if is_admin_view else 'My team' }}{% endblock %}
+{% macro render_node(node, depth=0) %}
+  <li class="tree-item">
+    <div class="tree-node {{ 'tree-node-root' if depth == 0 else '' }}">
+      <div class="tree-node-main">
+        <span class="person-avatar {{ 'lilac' if node.user.role == 'admin' else ('peach' if depth % 2 else 'lilac') }}">{% if node.user.photo_filename %}<img class="avatar-img" src="{{ url_for('user_photo', user_id=node.user.id) }}" alt="{{ node.user.full_name }}">{% else %}{{ node.user.full_name[:2]|upper }}{% endif %}</span>
+        <div class="tree-node-info">
+          <div class="tree-node-title">
+            <strong>{{ node.user.full_name }}</strong>
+            <span class="status-chip {{ 'status-ongoing' if node.user.role == 'admin' else ('status-done' if node.user.active else 'status-rejected') }}">{{ 'Super Admin' if node.user.role == 'admin' else ('Active' if node.user.active else 'Disabled') }}</span>
+          </div>
+          <small class="tree-node-meta">
+            {% if node.user.agent_id %}<span class="mono">{{ node.user.agent_id }}</span> · {% endif %}
+            {{ node.user.designation or 'Admission Consultant' }}
+          </small>
+        </div>
+      </div>
+      <div class="tree-node-stats">
+        <div class="tree-ref">
+          <small>REF CODE</small>
+          <span class="mono">{{ node.user.referral_code or '—' }}</span>
+          {% if node.user.referral_code %}
+          <button type="button" class="copy-button" data-copy="{{ node.user.referral_code }}">Copy</button>
+          {% endif %}
+        </div>
+        <div class="tree-metric"><strong>{{ node.direct_count }}</strong><small>Direct</small></div>
+        <div class="tree-metric"><strong>{{ node.team_count }}</strong><small>Total team</small></div>
+        {% if is_admin_view or depth == 0 %}
+        <div class="tree-metric"><strong>{{ node.student_count }}</strong><small>{{ 'Students' if is_admin_view else 'My students' }}</small></div>
+        {% endif %}
+        {% if is_admin_view and node.user.role == 'agent' %}
+        <a class="row-link" href="{{ url_for('students', agent=node.user.id) }}" title="View students">↗</a>
+        {% endif %}
+      </div>
+    </div>
+    {% if node.children %}
+    <ul class="tree-children">
+      {% for child in node.children %}
+        {{ render_node(child, depth + 1) }}
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </li>
+{% endmacro %}
+{% block content %}
+<div class="welcome-row">
+  <div>
+    <p class="muted">
+      {% if is_admin_view %}
+        Restricted to your own referral tree — only agents under your reference code appear here.
+      {% else %}
+        Agents who signed up using your reference code (and anyone they refer).
+      {% endif %}
+    </p>
+    {% if current_user.referral_code %}
+    <div class="agent-id-inline">
+      <span class="id-label">YOUR REFERENCE CODE</span>
+      <strong>{{ current_user.referral_code }}</strong>
+      <button type="button" class="copy-button" data-copy="{{ current_user.referral_code }}">Copy</button>
+    </div>
+    {% endif %}
+  </div>
+  {% if is_admin_view %}
+  <a class="button button-light button-small" href="{{ url_for('agents') }}">Agent table →</a>
+  {% endif %}
+</div>
+
+<div class="stats-grid stats-three">
+  <div class="stat-card">
+    <div class="stat-top"><span>Total agents in tree</span><span class="stat-icon icon-blue">♙</span></div>
+    <div class="stat-number">{{ total_agents_in_tree }}</div>
+    <div class="stat-foot">Connected under this root</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span>Direct referrals</span><span class="stat-icon icon-purple">⑂</span></div>
+    <div class="stat-number">{{ direct_referrals }}</div>
+    <div class="stat-foot">Signed up directly under you</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span>{{ 'Students in network' if is_admin_view else 'My students' }}</span><span class="stat-icon icon-green">▤</span></div>
+    <div class="stat-number">{{ total_students_in_tree }}</div>
+    <div class="stat-foot">{{ 'Across all levels shown' if is_admin_view else 'Only your own admissions' }}</div>
+  </div>
+</div>
+
+<section class="panel tree-panel">
+  <div class="panel-header">
+    <div>
+      <h2>Hierarchy tree</h2>
+      <p>{{ 'Super Admin → Agents → Sub-agents' if is_admin_view else 'You → Referred agents → Sub-agents' }}</p>
+    </div>
+  </div>
+  {% if roots %}
+  <ul class="tree-root">
+    {% for root in roots %}
+      {{ render_node(root, 0) }}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon">⑂</span>
+    <strong>No referrals yet</strong>
+    <p>Share your reference code ({{ current_user.referral_code }}) with new agents to build your team.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

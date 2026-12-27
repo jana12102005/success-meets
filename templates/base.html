@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Success Meets{% endblock %} · Success Meets</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  {% if current_user %}
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark brand-logo-wrap"><img class="brand-logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="SuccessMeets logo"></span>
+      <span class="brand-copy"><strong>success meets</strong><small>ADMISSIONS NETWORK</small></span>
+    </a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="side-nav">
+      <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}"><span class="nav-icon">▦</span> Overview</a>
+      {% if current_user.role == 'admin' %}
+      <a class="{{ 'active' if request.endpoint in ['applications','review_application'] else '' }}" href="{{ url_for('applications') }}"><span class="nav-icon">◉</span> Agent applications{% if pending_count %} <span class="nav-count">{{ pending_count }}</span>{% endif %}</a>
+      <a class="{{ 'active' if request.endpoint == 'agents' else '' }}" href="{{ url_for('agents') }}"><span class="nav-icon">♙</span> Agents</a>
+      <a class="{{ 'active' if request.endpoint == 'admin_network' else '' }}" href="{{ url_for('admin_network') }}"><span class="nav-icon">⑂</span> Network tree</a>
+      {% endif %}
+      <a class="{{ 'active' if request.endpoint in ['students','new_student','student_detail'] else '' }}" href="{{ url_for('students') }}"><span class="nav-icon">▤</span> Student admissions</a>
+      {% if current_user.role == 'agent' %}
+      <a class="{{ 'active' if request.endpoint == 'my_team' else '' }}" href="{{ url_for('my_team') }}"><span class="nav-icon">⑂</span> My team</a>
+      <a class="{{ 'active' if request.endpoint in ['id_card','id_card_pdf'] else '' }}" href="{{ url_for('id_card') }}"><span class="nav-icon">▣</span> My ID card</a>
+      {% endif %}
+      <a class="{{ 'active' if request.endpoint == 'settings' else '' }}" href="{{ url_for('settings') }}"><span class="nav-icon">⚙</span> Settings</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="help-card"><span class="help-icon">✦</span><strong>Need a hand?</strong><p>Keep your student records accurate and up to date.</p></div>
+      <div class="profile-mini">
+        <div class="avatar">{% if current_user.photo_filename %}<img class="avatar-img" src="{{ url_for('user_photo', user_id=current_user.id) }}" alt="{{ current_user.full_name }}">{% else %}{{ current_user.full_name[:1]|upper }}{% endif %}</div>
+        <div class="profile-meta"><strong>{{ current_user.full_name }}</strong><small>{{ 'Super Admin' if current_user.role == 'admin' else (current_user.agent_id or 'Agent') }}</small></div>
+        <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-button" title="Sign out" aria-label="Sign out">↗</button></form>
+      </div>
+    </div>
+  </aside>
+  {% endif %}
+  <main class="{{ 'main-content with-sidebar' if current_user else 'main-content public-main' }}">
+    {% if current_user %}
+    <header class="topbar">
+      <div><div class="eyebrow">SUCCESS MEETS / {{ 'ADMINISTRATION' if current_user.role == 'admin' else 'AGENT PORTAL' }}</div><h1>{% block page_heading %}Overview{% endblock %}</h1></div>
+      <div class="topbar-right"><button type="button" class="button button-light button-small theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">☾ Dark</button><span class="online-dot"></span><span class="topbar-role">{{ 'Super Admin' if current_user.role == 'admin' else 'Approved Agent' }}</span><div class="avatar avatar-small">{% if current_user.photo_filename %}<img class="avatar-img" src="{{ url_for('user_photo', user_id=current_user.id) }}" alt="{{ current_user.full_name }}">{% else %}{{ current_user.full_name[:1]|upper }}{% endif %}</div><form class="topbar-logout" action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-light button-small" type="submit">Log out</button></form></div>
+    </header>
+    {% endif %}
+    <section class="page-body">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}"><span>{{ message }}</span><button type="button" aria-label="Dismiss">×</button></div>
+          {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+      <footer class="footer"><span>© 2026 Success Meets</span><span>Admissions, made clearer.</span></footer>
+    </section>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

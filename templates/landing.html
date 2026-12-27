@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SuccessMeets Educational Consultancy · Admissions &amp; Colleges</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body id="top">
+<div class="topbar">
+  <div class="container">
+    <div class="topbar-left">
+      <span><b>CALL US :</b> <a href="tel:+919345422503">93454 22503</a></span>
+      <span><b>EMAIL US :</b> <a href="mailto:rithicksellamuthu@gmail.com">rithicksellamuthu@gmail.com</a></span>
+    </div>
+    <div class="topbar-actions">
+      <a class="topbar-link" href="{{ url_for('login') }}">Sign in</a>
+      <a class="topbar-link topbar-link-yellow" href="{{ url_for('apply') }}">Become an agent ↗</a>
+    </div>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container">
+    <a class="logo" href="{{ url_for('index') }}">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="SuccessMeets logo">
+      <span>SuccessMeets Educational<small>Transforming Dreams Into Reality</small></span>
+    </a>
+    <button type="button" class="toggle" aria-label="Menu" aria-expanded="false">☰</button>
+    <ul class="menu">
+      <li><a class="active" href="#top">Home</a></li>
+      <li><a href="#featured">Featured ▾</a>
+        <ul>
+          {% for slide in featured_slides %}
+          <li><a href="{{ url_for('college_detail', slug=slide.slug) }}">{{ slide.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </li>
+      <li><a href="#directory">Colleges ▾</a>
+        <ul>
+          {% for dist in districts %}
+          <li><a href="#directory" data-jump-district="{{ dist }}">{{ dist }}</a></li>
+          {% endfor %}
+        </ul>
+      </li>
+      <li><a href="#streams">Streams</a></li>
+      <li><a href="{{ url_for('enquiry') }}">Enquiry</a></li>
+      <li><a href="#contact">Contact Us</a></li>
+      <li class="menu-cta"><a href="{{ url_for('login') }}">Agent Portal</a></li>
+    </ul>
+  </div>
+</header>
+
+<h1 class="announce">Admissions guidance for 2026 · Engineering, AI &amp; Data Science,<br>Biomedical, MBA, MCA &amp; allied programmes across Tamil Nadu</h1>
+
+<section class="slider" aria-label="Featured colleges showcase">
+  {% for slide in featured_slides %}
+  <div class="slide {{ 'active' if loop.first else '' }}">
+    <img src="{{ url_for('static', filename=slide.image) }}" alt="{{ slide.title }}">
+    <div class="slide-overlay">
+      <div class="container">
+        <div class="slide-caption">
+          <span class="slide-badge">Featured Institution</span>
+          <h2>{{ slide.title }}</h2>
+          <p>{{ slide.subtitle }}</p>
+          <a class="slide-cta" href="{{ url_for('college_detail', slug=slide.slug) }}">View departments &amp; objectives →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="arrows">
+    <button type="button" data-s="-1" aria-label="Previous slide">‹</button>
+    <button type="button" data-s="1" aria-label="Next slide">›</button>
+  </div>
+  <div class="slider-dots">
+    {% for slide in featured_slides %}
+    <button type="button" class="slider-dot {{ 'active' if loop.first else '' }}" aria-label="Show {{ slide.title }}"></button>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="welcome">
+  <div class="container">
+    <h2>Welcome to <strong>SuccessMeets Educational Consultancy</strong></h2>
+    <div class="row">
+      <div class="welcome-logo-card">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="SuccessMeets Educational Consultancy">
+      </div>
+      <div>
+        <p>SuccessMeets connects aspiring students, families, and authorized admission consultants with leading engineering institutions across Tamil Nadu.</p>
+        <p>Explore our district-wise college directory below. Click any institution name to inspect every available department along with its academic objective.</p>
+        <p>Note: Confirm current departments, intake, accreditation, and campus identity with the college's latest prospectus before finalizing admission.</p>
+        <div class="welcome-stats">
+          <div class="w-stat"><strong>{{ colleges|length }}</strong><span>College listings</span></div>
+          <div class="w-stat"><strong>{{ districts|length }}</strong><span>Districts covered</span></div>
+          <div class="w-stat"><strong>{{ total_departments }}</strong><span>Departments listed</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="colleges" id="featured">
+  <div class="container">
+    <h2>Featured Institutions</h2>
+    <p class="section-sub">Click any institution below to explore all departments and their objectives.</p>
+    <div class="track-wrap">
+      <div class="track">
+        {% for slide in featured_slides %}
+        {% set college = college_by_slug[slide.slug] %}
+        <article class="college">
+          <img src="{{ url_for('static', filename=slide.image) }}" alt="{{ slide.title }}">
+          <span class="tag">{{ college.district.replace(' District', '') }}</span>
+          <div class="info">
+            <h3><a href="{{ url_for('college_detail', slug=college.slug) }}">{{ slide.title }}</a></h3>
+            <p>{{ college.departments|length }} departments listed · {{ college.source_status }}</p>
+            <a class="card-link" href="{{ url_for('college_detail', slug=college.slug) }}">View departments &amp; objectives →</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      <div class="arrows">
+        <button type="button" data-c="-1" aria-label="Previous colleges">‹</button>
+        <button type="button" data-c="1" aria-label="Next colleges">›</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="directory" id="directory">
+  <div class="container">
+    <h2>All Colleges &amp; Departments</h2>
+    <p class="section-sub">District-wise engineering college directory. Click any college name to view all departments and each department's objective.</p>
+
+    <div class="directory-controls">
+      <input type="search" id="college-search" class="dir-search" placeholder="Search college, district, or department..." aria-label="Search colleges">
+      <div class="district-tabs">
+        <button type="button" class="dist-tab active" data-district="all">All Districts ({{ colleges|length }})</button>
+        {% for dist in districts %}
+        <button type="button" class="dist-tab" data-district="{{ dist }}">{{ dist.replace(' District', '') }} ({{ colleges_by_district[dist]|length }})</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% for dist in districts %}
+    <div class="district-group" data-district="{{ dist }}">
+      <div class="district-heading">
+        <h3>{{ dist }}</h3>
+        <span>{{ colleges_by_district[dist]|length }} institution(s)</span>
+      </div>
+      <div class="dir-grid">
+        {% for college in colleges_by_district[dist] %}
+        {% set dept_names = college.departments|map(attribute='name')|join(' ') %}
+        <a class="dir-card" href="{{ url_for('college_detail', slug=college.slug) }}" data-search="{{ college.name }} {{ college.district }} {{ dept_names }}">
+          {% if college.photo %}
+          <img class="dir-card-thumb" src="{{ url_for('static', filename=college.photo) }}" alt="{{ college.name }}" loading="lazy">
+          {% endif %}
+          <div class="dir-card-top">
+            <span class="dir-badge">{{ college.departments|length }} depts</span>
+            {% if college.featured %}
+            <span class="dir-badge dir-badge-photo">Featured</span>
+            {% endif %}
+          </div>
+          <h4>{{ college.name }}</h4>
+          <p>{{ college.departments[:4]|map(attribute='name')|join(', ') }}{% if college.departments|length > 4 %} &amp; {{ college.departments|length - 4 }} more{% endif %}</p>
+          <span class="card-link">View departments &amp; objectives →</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="dir-empty" id="dir-empty">
+      <strong>No matching colleges found.</strong> Try clearing your search or selecting "All Districts".
+    </div>
+  </div>
+</section>
+
+<section class="streams" id="streams">
+  <div class="container">
+    <div class="stream">
+      <h3>Engineering</h3>
+      <p>CSE, ECE, EEE, Mechanical, Civil, Aeronautical, Aerospace, Chemical &amp; Mechatronics programmes.</p>
+      <a class="btn" href="#directory">Explore colleges &gt;&gt;</a>
+    </div>
+    <div class="stream">
+      <h3>AI &amp; Computing</h3>
+      <p>Artificial Intelligence, Data Science, Machine Learning, Cyber Security, IT &amp; Quantum Computing.</p>
+      <a class="btn" href="#directory">Explore colleges &gt;&gt;</a>
+    </div>
+    <div class="stream">
+      <h3>Bio &amp; Healthcare</h3>
+      <p>Biomedical Engineering, Biotechnology, Food Technology, Agricultural &amp; Pharmaceutical Technology.</p>
+      <a class="btn" href="#directory">Explore colleges &gt;&gt;</a>
+    </div>
+    <div class="stream">
+      <h3>PG &amp; Management</h3>
+      <p>MBA, MCA, M.E. CSE and VLSI Design programmes offered across leading partner institutions.</p>
+      <a class="btn" href="#directory">Explore colleges &gt;&gt;</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><span>★</span></div>
+
+<section class="ticker">
+  <div class="container">
+    <h2>Partner Engineering Colleges Across Tamil Nadu</h2>
+    <div class="ticker-track-outer">
+      <div class="ticker-track-inner">
+        {% for college in colleges %}
+        <a href="{{ url_for('college_detail', slug=college.slug) }}">{{ college.name }} ({{ college.district.replace(' District', '') }})</a>
+        {% endfor %}
+        {% for college in colleges %}
+        <a href="{{ url_for('college_detail', slug=college.slug) }}">{{ college.name }} ({{ college.district.replace(' District', '') }})</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="choose">
+  <div class="container">
+    <h2>Choose your preferred district</h2>
+    <p class="section-sub">Jump straight to colleges in your district.</p>
+    <div class="diamonds">
+      {% for dist in districts %}
+      <a class="diamond" href="#directory" data-jump-district="{{ dist }}">
+        <span>{{ dist.replace(' District', '') }}<br>{{ colleges_by_district[dist]|length }} Colleges</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<footer class="footer" id="contact">
+  <div class="container grid">
+    <div>
+      <h3>SuccessMeets Consultancy</h3>
+      <p>Connecting students with clear college &amp; department guidance across Tamil Nadu. Verify final course offerings and intake with each institution's latest prospectus.</p>
+    </div>
+    <div>
+      <h3>Quick Links</h3>
+      <ul>
+        <li><a href="#featured">Featured Institutions</a></li>
+        <li><a href="#directory">All Colleges &amp; Departments</a></li>
+        <li><a href="{{ url_for('enquiry') }}">Admission Enquiry</a></li>
+        <li><a href="{{ url_for('login') }}">Agent / Admin Sign In</a></li>
+        <li><a href="{{ url_for('apply') }}">Become an Agent</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Contact Us</h3>
+      <p>Head Office: Namakkal</p>
+      <p>Mobile: <a href="tel:+919345422503">93454 22503</a></p>
+      <p>Email: <a href="mailto:rithicksellamuthu@gmail.com">rithicksellamuthu@gmail.com</a></p>
+    </div>
+  </div>
+</footer>
+<div class="copy">© 2026 SuccessMeets Educational Consultancy. All rights reserved.</div>
+<a class="totop" href="#top" aria-label="Back to top">↑</a>
+
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+</body>
+</html>

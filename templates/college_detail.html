@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ college.name }} · Departments &amp; Objectives · SuccessMeets</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body id="top">
+<div class="topbar">
+  <div class="container">
+    <div class="topbar-left">
+      <span><b>CALL US :</b> <a href="tel:+919345422503">93454 22503</a></span>
+      <span><b>EMAIL US :</b> <a href="mailto:rithicksellamuthu@gmail.com">rithicksellamuthu@gmail.com</a></span>
+    </div>
+    <div class="topbar-actions">
+      <a class="topbar-link" href="{{ url_for('login') }}">Sign in</a>
+      <a class="topbar-link topbar-link-yellow" href="{{ url_for('apply') }}">Become an agent ↗</a>
+    </div>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container">
+    <a class="logo" href="{{ url_for('index') }}">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="SuccessMeets logo">
+      <span>SuccessMeets Educational<small>Transforming Dreams Into Reality</small></span>
+    </a>
+    <button type="button" class="toggle" aria-label="Menu" aria-expanded="false">☰</button>
+    <ul class="menu">
+      <li><a href="{{ url_for('index') }}">Home</a></li>
+      <li><a class="active" href="{{ url_for('index') }}#directory">All Colleges</a></li>
+      <li><a href="{{ url_for('index') }}#streams">Streams</a></li>
+      <li><a href="{{ url_for('enquiry') }}">Enquiry</a></li>
+      <li><a href="#contact">Contact Us</a></li>
+      <li class="menu-cta"><a href="{{ url_for('login') }}">Agent Portal</a></li>
+    </ul>
+  </div>
+</header>
+
+<section class="page-band">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('index') }}">Home</a> › <a href="{{ url_for('index') }}#directory">{{ college.district }}</a> › {{ college.name }}</div>
+    <h1>{{ college.name }}</h1>
+    <p>{{ college.district }} · {{ college.departments|length }} Departments &amp; Programmes</p>
+  </div>
+</section>
+
+<main class="college-detail">
+  <div class="container">
+    <div class="detail-hero {{ 'no-photo' if not college.photo else '' }}">
+      {% if college.photo %}
+      <div class="detail-photo-box">
+        <img src="{{ url_for('static', filename=college.photo) }}" alt="{{ college.name }}">
+      </div>
+      {% endif %}
+      <div class="detail-summary-card">
+        <div>
+          <h2>Institution Overview</h2>
+          <p style="color:#56665e;margin:8px 0 0;font-size:14px;">Explore every department listed for <strong>{{ college.name }}</strong> ({{ college.district }}) along with its concise academic objective.</p>
+          <div class="detail-note" style="margin-top:14px;">
+            <strong>Verification note:</strong> {{ college.source_status }} Confirm current departments, intake, and campus identity with the college's latest official prospectus.
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <a class="btn" href="{{ url_for('index') }}#directory">← Back to all colleges</a>
+          <a class="btn btn-green" href="{{ url_for('enquiry', college=college.name) }}">Enquire about this college →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="dept-section-title">
+      <h2>Departments &amp; Objectives</h2>
+      <span class="dir-badge dir-badge-photo">{{ college.departments|length }} programmes listed</span>
+    </div>
+
+    <div class="dept-grid">
+      {% for dept in college.departments %}
+      <article class="dept-card">
+        <span class="dept-label">Department {{ loop.index }}</span>
+        <h3>{{ dept.name }}</h3>
+        <p>{{ dept.objective }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</main>
+
+<footer class="footer" id="contact">
+  <div class="container grid">
+    <div>
+      <h3>SuccessMeets Consultancy</h3>
+      <p>Directory of Tamil Nadu engineering colleges, departments, and academic objectives compiled from the supplied reference document.</p>
+    </div>
+    <div>
+      <h3>Quick Links</h3>
+      <ul>
+        <li><a href="{{ url_for('index') }}">Home</a></li>
+        <li><a href="{{ url_for('index') }}#directory">All Colleges</a></li>
+        <li><a href="{{ url_for('enquiry') }}">Admission Enquiry</a></li>
+        <li><a href="{{ url_for('login') }}">Agent / Admin Sign In</a></li>
+        <li><a href="{{ url_for('apply') }}">Become an Agent</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Contact Us</h3>
+      <p>Head Office: Namakkal</p>
+      <p>Mobile: <a href="tel:+919345422503">93454 22503</a></p>
+      <p>Email: <a href="mailto:rithicksellamuthu@gmail.com">rithicksellamuthu@gmail.com</a></p>
+    </div>
+  </div>
+</footer>
+<div class="copy">© 2026 SuccessMeets Educational Consultancy. All rights reserved.</div>
+<a class="totop" href="#top" aria-label="Back to top">↑</a>
+
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+</body>
+</html>
