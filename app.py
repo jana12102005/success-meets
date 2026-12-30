@@ -9,7 +9,7 @@ from io import BytesIO
 from threading import Lock
 
 from dotenv import load_dotenv
-from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, send_file, session, url_for
+from flask import Flask, Response, abort, flash, g, jsonify, redirect, render_template, request, send_file, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from sqlalchemy import func, inspect, text
@@ -867,6 +867,21 @@ def _build_hierarchy_tree(root_user, all_users, student_counts, include_unassign
     return build_node(root_user)
 
 
+def _public_base_url():
+    configured = os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if configured:
+        return configured
+    return request.url_root.rstrip("/")
+
+
+def _colleges_lastmod():
+    try:
+        mtime = os.path.getmtime(os.path.join(BASE_DIR, "colleges_data.py"))
+        return datetime.fromtimestamp(mtime, tz=timezone.utc).strftime("%Y-%m-%d")
+    except OSError:
+        return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
 @app.after_request
 def apply_security_headers(response):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -887,10 +902,96 @@ def apply_security_headers(response):
     )
     if request.is_secure or app.config["SESSION_COOKIE_SECURE"]:
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-    if request.endpoint not in {"static", "index", "college_detail", "healthz"}:
+    cacheable_endpoints = {
+        "static",
+        "index",
+        "college_detail",
+        "healthz",
+        "favicon",
+        "apple_touch_icon",
+        "robots",
+        "sitemap",
+    }
+    if request.endpoint not in cacheable_endpoints and not (request.endpoint == "enquiry" and request.method == "GET"):
         response.headers["Cache-Control"] = "no-store"
         response.headers["Pragma"] = "no-cache"
     return response
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return send_file(
+        os.path.join(BASE_DIR, "static", "favicon.ico"),
+        mimetype="image/vnd.microsoft.icon",
+        max_age=86400,
+    )
+
+
+@app.route("/apple-touch-icon.png")
+def apple_touch_icon():
+    return send_file(
+        os.path.join(BASE_DIR, "static", "img", "apple-touch-icon.png"),
+        mimetype="image/png",
+        max_age=86400,
+    )
+
+
+@app.route("/robots.txt")
+def robots():
+    base_url = _public_base_url()
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Allow: /colleges/",
+        "Allow: /enquiry",
+        "Disallow: /admin/",
+        "Disallow: /applications",
+        "Disallow: /agents",
+        "Disallow: /students",
+        "Disallow: /users/",
+        "Disallow: /settings",
+        "Disallow: /dashboard",
+        "Disallow: /my-team",
+        "Disallow: /id-card",
+        "Disallow: /login",
+        "Disallow: /logout",
+        "Disallow: /apply",
+        "Disallow: /healthz",
+        "",
+        f"Sitemap: {base_url}/sitemap.xml",
+        "",
+    ]
+    resp = Response("\n".join(lines), mimetype="text/plain; charset=utf-8")
+    resp.headers["Cache-Control"] = "public, max-age=3600"
+    return resp
+
+
+@app.route("/sitemap.xml")
+def sitemap():
+    from xml.sax.saxutils import escape as xml_escape
+
+    base_url = _public_base_url()
+    lastmod = _colleges_lastmod()
+    entries = [
+        (f"{base_url}/", lastmod, "weekly", "1.0"),
+        (f"{base_url}/enquiry", lastmod, "monthly", "0.8"),
+    ]
+    for college in COLLEGES:
+        entries.append((f"{base_url}/colleges/{college['slug']}", lastmod, "monthly", "0.8"))
+
+    xml_parts = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for loc, mod, freq, prio in entries:
+        xml_parts.append(
+            f"  <url><loc>{xml_escape(loc)}</loc><lastmod>{mod}</lastmod>"
+            f"<changefreq>{freq}</changefreq><priority>{prio}</priority></url>"
+        )
+    xml_parts.append("</urlset>")
+    resp = Response("\n".join(xml_parts), mimetype="application/xml; charset=utf-8")
+    resp.headers["Cache-Control"] = "public, max-age=3600"
+    return resp
 
 
 @app.route("/healthz")
@@ -908,6 +1009,28 @@ def index():
     if current_user():
         return redirect(url_for("dashboard"))
     total_departments = sum(len(c["departments"]) for c in COLLEGES)
+    base_url = _public_base_url()
+    canonical_url = f"{base_url}/"
+    og_image = f"{base_url}{url_for('static', filename='img/logo.png')}"
+    structured_data = {
+        "@context": "https://schema.org",
+        "@type": "EducationalOrganization",
+        "name": "SuccessMeets Educational Consultancy",
+        "alternateName": ["Success Meets", "SuccessMeets", "Success Meets Educational Consultancy"],
+        "url": canonical_url,
+        "logo": og_image,
+        "telephone": "+91-9345422503",
+        "email": "rithicksellamuthu@gmail.com",
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Namakkal",
+            "addressRegion": "Tamil Nadu",
+            "addressCountry": "IN",
+        },
+        "sameAs": [
+            "https://www.instagram.com/success_meet_edu?bqrl=dDE1cm5qNW80dGNr",
+        ],
+    }
     return render_template(
         "landing.html",
         featured_slides=FEATURED_SLIDES,
@@ -916,6 +1039,9 @@ def index():
         districts=DISTRICTS,
         colleges_by_district=COLLEGES_BY_DISTRICT,
         total_departments=total_departments,
+        canonical_url=canonical_url,
+        og_image=og_image,
+        structured_data=structured_data,
     )
 
 
@@ -924,17 +1050,60 @@ def college_detail(slug):
     college = COLLEGE_BY_SLUG.get(slug)
     if not college:
         abort(404)
-    return render_template("college_detail.html", college=college)
+    base_url = _public_base_url()
+    canonical_url = f"{base_url}/colleges/{college['slug']}"
+    og_image = (
+        f"{base_url}{url_for('static', filename=college['photo'])}"
+        if college.get("photo")
+        else f"{base_url}{url_for('static', filename='img/logo.png')}"
+    )
+    sample_depts = ", ".join(d["name"] for d in college["departments"][:5])
+    meta_description = (
+        f"{college['name']} ({college['district']}) — Explore {len(college['departments'])} departments "
+        f"and academic objectives including {sample_depts}. Guided by SuccessMeets Educational Consultancy."
+    )
+    structured_data = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base_url}/"},
+            {"@type": "ListItem", "position": 2, "name": college["district"], "item": f"{base_url}/#directory"},
+            {"@type": "ListItem", "position": 3, "name": college["name"], "item": canonical_url},
+        ],
+    }
+    return render_template(
+        "college_detail.html",
+        college=college,
+        canonical_url=canonical_url,
+        og_image=og_image,
+        meta_description=meta_description,
+        structured_data=structured_data,
+    )
 
 
 @app.route("/enquiry", methods=["GET", "POST"])
 def enquiry():
     college_names = sorted({c["name"] for c in COLLEGES})
+    base_url = _public_base_url()
+    canonical_url = f"{base_url}/enquiry"
+    og_image = f"{base_url}{url_for('static', filename='img/logo.png')}"
+    structured_data = {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        "name": "Admission Enquiry · SuccessMeets Educational Consultancy",
+        "url": canonical_url,
+        "description": "Submit a student admission enquiry for engineering, AI, biomedical, MBA, MCA, or MBBS abroad programmes.",
+    }
+    seo_ctx = {
+        "canonical_url": canonical_url,
+        "og_image": og_image,
+        "structured_data": structured_data,
+    }
     if request.method == "POST":
         rate_key = f"enquiry:{_client_ip()}"
         if not _check_rate_limit(rate_key, max_attempts=10, window_seconds=3600):
             flash("Too many enquiries submitted recently. Please try again later.", "danger")
-            return render_template("enquiry.html", college_names=college_names, form_data=request.form, submitted_id=None), 429
+            return render_template("enquiry.html", college_names=college_names, form_data=request.form, submitted_id=None, **seo_ctx), 429
 
         full_name = request.form.get("full_name", "").strip()
         phone = request.form.get("phone", "").strip()
@@ -955,13 +1124,13 @@ def enquiry():
 
         if not full_name or not phone or not message:
             flash("Please enter your name, mobile number, and enquiry message.", "danger")
-            return render_template("enquiry.html", college_names=college_names, form_data=form_data, submitted_id=None)
+            return render_template("enquiry.html", college_names=college_names, form_data=form_data, submitted_id=None, **seo_ctx)
         if not PHONE_RE.match(phone):
             flash("Please enter a valid mobile number.", "danger")
-            return render_template("enquiry.html", college_names=college_names, form_data=form_data, submitted_id=None)
+            return render_template("enquiry.html", college_names=college_names, form_data=form_data, submitted_id=None, **seo_ctx)
         if email and not EMAIL_RE.match(email):
             flash("Please enter a valid email address.", "danger")
-            return render_template("enquiry.html", college_names=college_names, form_data=form_data, submitted_id=None)
+            return render_template("enquiry.html", college_names=college_names, form_data=form_data, submitted_id=None, **seo_ctx)
         if (
             len(full_name) > 120
             or len(phone) > 30
@@ -972,7 +1141,7 @@ def enquiry():
             or len(message) > 2000
         ):
             flash("One or more fields exceed the maximum allowed length.", "danger")
-            return render_template("enquiry.html", college_names=college_names, form_data=form_data, submitted_id=None)
+            return render_template("enquiry.html", college_names=college_names, form_data=form_data, submitted_id=None, **seo_ctx)
 
         try:
             record = PublicEnquiry(
@@ -990,10 +1159,10 @@ def enquiry():
         except IntegrityError:
             db.session.rollback()
             flash("Could not submit your enquiry right now. Please try again.", "danger")
-            return render_template("enquiry.html", college_names=college_names, form_data=form_data, submitted_id=None)
+            return render_template("enquiry.html", college_names=college_names, form_data=form_data, submitted_id=None, **seo_ctx)
 
         _record_rate_hit(rate_key)
-        return render_template("enquiry.html", college_names=college_names, form_data={}, submitted_id=record.enquiry_id)
+        return render_template("enquiry.html", college_names=college_names, form_data={}, submitted_id=record.enquiry_id, **seo_ctx)
 
     prefill_college = request.args.get("college", "").strip()[:160]
     return render_template(
@@ -1001,6 +1170,7 @@ def enquiry():
         college_names=college_names,
         form_data={"preferred_college": prefill_college} if prefill_college else {},
         submitted_id=None,
+        **seo_ctx,
     )
 
 
