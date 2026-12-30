@@ -11,19 +11,6 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
 </head>
 <body id="top">
-<div class="topbar">
-  <div class="container">
-    <div class="topbar-left">
-      <span><b>CALL US :</b> <a href="tel:+919345422503">93454 22503</a></span>
-      <span><b>EMAIL US :</b> <a href="mailto:rithicksellamuthu@gmail.com">rithicksellamuthu@gmail.com</a></span>
-    </div>
-    <div class="topbar-actions">
-      <a class="topbar-link" href="{{ url_for('login') }}">Sign in</a>
-      <a class="topbar-link topbar-link-yellow" href="{{ url_for('apply') }}">Become an agent ↗</a>
-    </div>
-  </div>
-</div>
-
 <header class="header">
   <div class="container">
     <a class="logo" href="{{ url_for('index') }}">
@@ -33,13 +20,6 @@
     <button type="button" class="toggle" aria-label="Menu" aria-expanded="false">☰</button>
     <ul class="menu">
       <li><a class="active" href="#top">Home</a></li>
-      <li><a href="#featured">Featured ▾</a>
-        <ul>
-          {% for slide in featured_slides %}
-          <li><a href="{{ url_for('college_detail', slug=slide.slug) }}">{{ slide.title }}</a></li>
-          {% endfor %}
-        </ul>
-      </li>
       <li><a href="#directory">Colleges ▾</a>
         <ul>
           {% for dist in districts %}
@@ -51,11 +31,12 @@
       <li><a href="{{ url_for('enquiry') }}">Enquiry</a></li>
       <li><a href="#contact">Contact Us</a></li>
       <li class="menu-cta"><a href="{{ url_for('login') }}">Agent Portal</a></li>
+      <li class="menu-cta"><a href="{{ url_for('apply') }}">Sign up</a></li>
     </ul>
   </div>
 </header>
 
-<h1 class="announce">Admissions guidance for 2026 · Engineering, AI &amp; Data Science,<br>Biomedical, MBA, MCA &amp; allied programmes across Tamil Nadu</h1>
+<h1 class="announce">Admissions guidance for 2027 - 2028 · 99+ Colleges All Over India &amp; MBBS Abroad</h1>
 
 <section class="slider" aria-label="Featured colleges showcase">
   {% for slide in featured_slides %}
@@ -86,19 +67,18 @@
 
 <section class="welcome">
   <div class="container">
-    <h2>Welcome to <strong>SuccessMeets Educational Consultancy</strong></h2>
+    <h2 class="welcome-title"><span>Welcome</span><span>to</span><strong>SuccessMeets Educational Consultancy</strong></h2>
     <div class="row">
       <div class="welcome-logo-card">
         <img src="{{ url_for('static', filename='img/logo.png') }}" alt="SuccessMeets Educational Consultancy">
       </div>
       <div>
-        <p>SuccessMeets connects aspiring students, families, and authorized admission consultants with leading engineering institutions across Tamil Nadu.</p>
-        <p>Explore our district-wise college directory below. Click any institution name to inspect every available department along with its academic objective.</p>
-        <p>Note: Confirm current departments, intake, accreditation, and campus identity with the college's latest prospectus before finalizing admission.</p>
+        <p>SuccessMeets connects aspiring students, families, and authorized admission consultants with <strong>99+ colleges all over India</strong> and <strong>MBBS seats abroad</strong>.</p>
+        <p>Explore our featured college directory below. Click any institution name to inspect every available department along with its academic objective.</p>
         <div class="welcome-stats">
-          <div class="w-stat"><strong>{{ colleges|length }}</strong><span>College listings</span></div>
-          <div class="w-stat"><strong>{{ districts|length }}</strong><span>Districts covered</span></div>
-          <div class="w-stat"><strong>{{ total_departments }}</strong><span>Departments listed</span></div>
+          <div class="w-stat"><strong>99+</strong><span>Colleges</span></div>
+          <div class="w-stat"><strong>All Over India</strong><span>Admissions network</span></div>
+          <div class="w-stat"><strong>MBBS Abroad</strong><span>Medical seat guidance</span></div>
         </div>
       </div>
     </div>
@@ -118,7 +98,7 @@
           <span class="tag">{{ college.district.replace(' District', '') }}</span>
           <div class="info">
             <h3><a href="{{ url_for('college_detail', slug=college.slug) }}">{{ slide.title }}</a></h3>
-            <p>{{ college.departments|length }} departments listed · {{ college.source_status }}</p>
+            <p>{{ college.departments|length }} departments listed</p>
             <a class="card-link" href="{{ url_for('college_detail', slug=college.slug) }}">View departments &amp; objectives →</a>
           </div>
         </article>
@@ -140,9 +120,9 @@
     <div class="directory-controls">
       <input type="search" id="college-search" class="dir-search" placeholder="Search college, district, or department..." aria-label="Search colleges">
       <div class="district-tabs">
-        <button type="button" class="dist-tab active" data-district="all">All Districts ({{ colleges|length }})</button>
+        <button type="button" class="dist-tab active" data-district="all">All Colleges</button>
         {% for dist in districts %}
-        <button type="button" class="dist-tab" data-district="{{ dist }}">{{ dist.replace(' District', '') }} ({{ colleges_by_district[dist]|length }})</button>
+        <button type="button" class="dist-tab" data-district="{{ dist }}">{{ dist.replace(' District', '') }}</button>
         {% endfor %}
       </div>
     </div>
@@ -151,7 +131,6 @@
     <div class="district-group" data-district="{{ dist }}">
       <div class="district-heading">
         <h3>{{ dist }}</h3>
-        <span>{{ colleges_by_district[dist]|length }} institution(s)</span>
       </div>
       <div class="dir-grid">
         {% for college in colleges_by_district[dist] %}
@@ -176,7 +155,7 @@
     {% endfor %}
 
     <div class="dir-empty" id="dir-empty">
-      <strong>No matching colleges found.</strong> Try clearing your search or selecting "All Districts".
+      <strong>No matching colleges found.</strong> Try clearing your search or selecting "All Colleges".
     </div>
   </div>
 </section>
@@ -194,9 +173,9 @@
       <a class="btn" href="#directory">Explore colleges &gt;&gt;</a>
     </div>
     <div class="stream">
-      <h3>Bio &amp; Healthcare</h3>
-      <p>Biomedical Engineering, Biotechnology, Food Technology, Agricultural &amp; Pharmaceutical Technology.</p>
-      <a class="btn" href="#directory">Explore colleges &gt;&gt;</a>
+      <h3>MBBS Abroad</h3>
+      <p>Guidance for MBBS seats abroad along with Biomedical, Biotechnology &amp; allied healthcare programmes.</p>
+      <a class="btn" href="{{ url_for('enquiry', college='MBBS Abroad') }}">Enquire now &gt;&gt;</a>
     </div>
     <div class="stream">
       <h3>PG &amp; Management</h3>
@@ -210,7 +189,7 @@
 
 <section class="ticker">
   <div class="container">
-    <h2>Partner Engineering Colleges Across Tamil Nadu</h2>
+    <h2>Partner Colleges All Over India</h2>
     <div class="ticker-track-outer">
       <div class="ticker-track-inner">
         {% for college in colleges %}
@@ -226,14 +205,13 @@
 
 <section class="choose">
   <div class="container">
-    <h2>Choose your preferred district</h2>
-    <p class="section-sub">Jump straight to colleges in your district.</p>
+    <h2>99+ Colleges All Over India &amp; MBBS Abroad</h2>
+    <p class="section-sub">Explore admissions guidance across India and MBBS opportunities abroad.</p>
     <div class="diamonds">
-      {% for dist in districts %}
-      <a class="diamond" href="#directory" data-jump-district="{{ dist }}">
-        <span>{{ dist.replace(' District', '') }}<br>{{ colleges_by_district[dist]|length }} Colleges</span>
-      </a>
-      {% endfor %}
+      <a class="diamond" href="#directory"><span>99+ Colleges<br>All Over India</span></a>
+      <a class="diamond" href="{{ url_for('enquiry', college='MBBS Abroad') }}"><span>MBBS Seats<br>Abroad</span></a>
+      <a class="diamond" href="#streams"><span>Engineering<br>&amp; AI</span></a>
+      <a class="diamond" href="{{ url_for('enquiry') }}"><span>Admission<br>Enquiry</span></a>
     </div>
   </div>
 </section>
@@ -242,7 +220,7 @@
   <div class="container grid">
     <div>
       <h3>SuccessMeets Consultancy</h3>
-      <p>Connecting students with clear college &amp; department guidance across Tamil Nadu. Verify final course offerings and intake with each institution's latest prospectus.</p>
+      <p>Connecting students with 99+ colleges all over India, MBBS seats abroad, and clear department guidance.</p>
     </div>
     <div>
       <h3>Quick Links</h3>
@@ -263,7 +241,7 @@
   </div>
 </footer>
 <div class="copy">© 2026 SuccessMeets Educational Consultancy. All rights reserved.</div>
-<a class="totop" href="#top" aria-label="Back to top">↑</a>
+{% include "_floating_contact.html" %}
 
 <script src="{{ url_for('static', filename='js/landing.js') }}"></script>
 </body>

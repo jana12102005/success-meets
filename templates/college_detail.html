@@ -11,19 +11,6 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
 </head>
 <body id="top">
-<div class="topbar">
-  <div class="container">
-    <div class="topbar-left">
-      <span><b>CALL US :</b> <a href="tel:+919345422503">93454 22503</a></span>
-      <span><b>EMAIL US :</b> <a href="mailto:rithicksellamuthu@gmail.com">rithicksellamuthu@gmail.com</a></span>
-    </div>
-    <div class="topbar-actions">
-      <a class="topbar-link" href="{{ url_for('login') }}">Sign in</a>
-      <a class="topbar-link topbar-link-yellow" href="{{ url_for('apply') }}">Become an agent ↗</a>
-    </div>
-  </div>
-</div>
-
 <header class="header">
   <div class="container">
     <a class="logo" href="{{ url_for('index') }}">
@@ -38,6 +25,7 @@
       <li><a href="{{ url_for('enquiry') }}">Enquiry</a></li>
       <li><a href="#contact">Contact Us</a></li>
       <li class="menu-cta"><a href="{{ url_for('login') }}">Agent Portal</a></li>
+      <li class="menu-cta"><a href="{{ url_for('apply') }}">Sign up</a></li>
     </ul>
   </div>
 </header>
@@ -62,9 +50,6 @@
         <div>
           <h2>Institution Overview</h2>
           <p style="color:#56665e;margin:8px 0 0;font-size:14px;">Explore every department listed for <strong>{{ college.name }}</strong> ({{ college.district }}) along with its concise academic objective.</p>
-          <div class="detail-note" style="margin-top:14px;">
-            <strong>Verification note:</strong> {{ college.source_status }} Confirm current departments, intake, and campus identity with the college's latest official prospectus.
-          </div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
           <a class="btn" href="{{ url_for('index') }}#directory">← Back to all colleges</a>
@@ -115,7 +100,7 @@
   </div>
 </footer>
 <div class="copy">© 2026 SuccessMeets Educational Consultancy. All rights reserved.</div>
-<a class="totop" href="#top" aria-label="Back to top">↑</a>
+{% include "_floating_contact.html" %}
 
 <script src="{{ url_for('static', filename='js/landing.js') }}"></script>
 </body>

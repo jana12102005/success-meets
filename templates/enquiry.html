@@ -11,19 +11,6 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
 </head>
 <body id="top">
-<div class="topbar">
-  <div class="container">
-    <div class="topbar-left">
-      <span><b>CALL US :</b> <a href="tel:+919345422503">93454 22503</a></span>
-      <span><b>EMAIL US :</b> <a href="mailto:rithicksellamuthu@gmail.com">rithicksellamuthu@gmail.com</a></span>
-    </div>
-    <div class="topbar-actions">
-      <a class="topbar-link" href="{{ url_for('login') }}">Sign in</a>
-      <a class="topbar-link topbar-link-yellow" href="{{ url_for('apply') }}">Become an agent ↗</a>
-    </div>
-  </div>
-</div>
-
 <header class="header">
   <div class="container">
     <a class="logo" href="{{ url_for('index') }}">
@@ -38,6 +25,7 @@
       <li><a class="active" href="{{ url_for('enquiry') }}">Enquiry</a></li>
       <li><a href="#contact">Contact Us</a></li>
       <li class="menu-cta"><a href="{{ url_for('login') }}">Agent Portal</a></li>
+      <li class="menu-cta"><a href="{{ url_for('apply') }}">Sign up</a></li>
     </ul>
   </div>
 </header>
@@ -130,7 +118,7 @@
       </div>
       <div class="enquiry-side-card enquiry-side-yellow">
         <h3>Browse Colleges First?</h3>
-        <p>Explore all 39 college listings across 7 districts and inspect every department objective.</p>
+        <p>Explore 99+ colleges all over India, MBBS seats abroad, and department objectives.</p>
         <a class="btn btn-green" href="{{ url_for('index') }}#directory">View All Colleges →</a>
       </div>
     </aside>
@@ -141,7 +129,7 @@
   <div class="container grid">
     <div>
       <h3>SuccessMeets Consultancy</h3>
-      <p>Connecting students with clear college &amp; department guidance across Tamil Nadu. Verify final course offerings and intake with each institution's latest prospectus.</p>
+      <p>Connecting students with clear college &amp; department guidance across India and MBBS seats abroad.</p>
     </div>
     <div>
       <h3>Quick Links</h3>
@@ -161,7 +149,7 @@
   </div>
 </footer>
 <div class="copy">© 2026 SuccessMeets Educational Consultancy. All rights reserved.</div>
-<a class="totop" href="#top" aria-label="Back to top">↑</a>
+{% include "_floating_contact.html" %}
 
 <script src="{{ url_for('static', filename='js/landing.js') }}"></script>
 </body>
