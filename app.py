@@ -874,14 +874,6 @@ def _public_base_url():
     return request.url_root.rstrip("/")
 
 
-def _colleges_lastmod():
-    try:
-        mtime = os.path.getmtime(os.path.join(BASE_DIR, "colleges_data.py"))
-        return datetime.fromtimestamp(mtime, tz=timezone.utc).strftime("%Y-%m-%d")
-    except OSError:
-        return datetime.now(timezone.utc).strftime("%Y-%m-%d")
-
-
 @app.after_request
 def apply_security_headers(response):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -938,58 +930,22 @@ def apple_touch_icon():
 
 @app.route("/robots.txt")
 def robots():
-    base_url = _public_base_url()
-    lines = [
-        "User-agent: *",
-        "Allow: /",
-        "Allow: /colleges/",
-        "Allow: /enquiry",
-        "Disallow: /admin/",
-        "Disallow: /applications",
-        "Disallow: /agents",
-        "Disallow: /students",
-        "Disallow: /users/",
-        "Disallow: /settings",
-        "Disallow: /dashboard",
-        "Disallow: /my-team",
-        "Disallow: /id-card",
-        "Disallow: /login",
-        "Disallow: /logout",
-        "Disallow: /apply",
-        "Disallow: /healthz",
-        "",
-        f"Sitemap: {base_url}/sitemap.xml",
-        "",
-    ]
-    resp = Response("\n".join(lines), mimetype="text/plain; charset=utf-8")
+    resp = send_file(
+        os.path.join(BASE_DIR, "static", "robots.txt"),
+        mimetype="text/plain",
+        max_age=3600,
+    )
     resp.headers["Cache-Control"] = "public, max-age=3600"
     return resp
 
 
 @app.route("/sitemap.xml")
 def sitemap():
-    from xml.sax.saxutils import escape as xml_escape
-
-    base_url = _public_base_url()
-    lastmod = _colleges_lastmod()
-    entries = [
-        (f"{base_url}/", lastmod, "weekly", "1.0"),
-        (f"{base_url}/enquiry", lastmod, "monthly", "0.8"),
-    ]
-    for college in COLLEGES:
-        entries.append((f"{base_url}/colleges/{college['slug']}", lastmod, "monthly", "0.8"))
-
-    xml_parts = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ]
-    for loc, mod, freq, prio in entries:
-        xml_parts.append(
-            f"  <url><loc>{xml_escape(loc)}</loc><lastmod>{mod}</lastmod>"
-            f"<changefreq>{freq}</changefreq><priority>{prio}</priority></url>"
-        )
-    xml_parts.append("</urlset>")
-    resp = Response("\n".join(xml_parts), mimetype="application/xml; charset=utf-8")
+    resp = send_file(
+        os.path.join(BASE_DIR, "static", "sitemap.xml"),
+        mimetype="application/xml",
+        max_age=3600,
+    )
     resp.headers["Cache-Control"] = "public, max-age=3600"
     return resp
 

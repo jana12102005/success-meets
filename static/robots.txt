@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /applications
+Disallow: /agents
+Disallow: /students
+Disallow: /users/
+Disallow: /settings
+Disallow: /dashboard
+Disallow: /my-team
+Disallow: /id-card
+Disallow: /login
+Disallow: /logout
+Disallow: /apply
+Disallow: /healthz
+
+Sitemap: https://successmeets.in/sitemap.xml
